@@ -34,8 +34,6 @@ The controller exposes /posts with an optional userId query parameter.
 - GET /posts/{id} — Retrieve a Single Post
   Purpose: Return a single post by its ID.
 
-External API: GET https://jsonplaceholder.typicode.com/posts/{id}
-
 Implementation Notes:
 
 Input validation ensures the ID is numeric.
@@ -47,8 +45,6 @@ The controller returns the post directly to the client.
 - GET /posts/comments?postId={postId} — Comments via Query Parameter
   Purpose: Return all comments belonging to a post using the query parameter pattern.
 
-External API: GET https://jsonplaceholder.typicode.com/comments?postId={postId}
-
 Implementation Notes:
 
 Returns a List<AuditionComment>.
@@ -59,8 +55,6 @@ Useful when consumers prefer query‑based filtering.
 
 - GET /posts/{postId}/comments — Comments via Nested Resource
   Purpose: Return all comments for a post using the nested resource pattern.
-
-External API: GET https://jsonplaceholder.typicode.com/posts/{postId}/comments
 
 Implementation Notes:
 
