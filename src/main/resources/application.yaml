@@ -22,7 +22,15 @@ management:
   endpoints:
     web:
       exposure:
-        include: '*' #TODO enable only info and health for security purposes. Consider that we may want to still access other actuator endpoints securely.
+        include: health, info
+        #Enable only info and health for security purposes.
 logging:
   pattern:
     level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+external:
+  api:
+    posts: https://jsonplaceholder.typicode.com
+
+
+
+

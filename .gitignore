@@ -1,0 +1,20 @@
+# Build
+/build/
+out/
+
+# IntelliJ
+.idea/
+*.iml
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# Application config (keep private)
+src/main/resources/application.yaml
+src/main/resources/application.yml
+
+# Gradle
+.gradle/

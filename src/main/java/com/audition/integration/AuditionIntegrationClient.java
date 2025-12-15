@@ -1,11 +1,15 @@
 package com.audition.integration;
 
 import com.audition.common.exception.SystemException;
+import com.audition.model.AuditionComment;
 import com.audition.model.AuditionPost;
-import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.Objects;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -14,32 +18,70 @@ import org.springframework.web.client.RestTemplate;
 public class AuditionIntegrationClient {
 
 
-    @Autowired
-    private RestTemplate restTemplate;
+    private final transient RestTemplate restTemplate;
+    private final transient String postsEndPoint;
 
-    public List<AuditionPost> getPosts() {
-        // TODO make RestTemplate call to get Posts from https://jsonplaceholder.typicode.com/posts
 
-        return new ArrayList<>();
+    public AuditionIntegrationClient(final RestTemplate restTemplate,
+        @Value("${external.api.posts}") final String postsEndPoint) {
+        this.restTemplate = restTemplate;
+        this.postsEndPoint = postsEndPoint;
     }
 
+    public List<AuditionPost> getPosts() {
+        //  Make RestTemplate call to get Posts
+        final ResponseEntity<AuditionPost[]> responsePosts = restTemplate.getForEntity(postsEndPoint + "/posts",
+            AuditionPost[].class);
+
+        final AuditionPost[] postResults = responsePosts.getBody();
+
+        //Null-Safe return
+        if (postResults == null) {
+            return Collections.emptyList();
+        }
+        return Arrays.asList(postResults);
+    }
+
+
     public AuditionPost getPostById(final String id) {
-        // TODO get post by post ID call from https://jsonplaceholder.typicode.com/posts/
+        //  Get post by post ID call.
+        final String postByIdUrl = postsEndPoint + "/posts/" + id;
         try {
-            return new AuditionPost();
+            final ResponseEntity<AuditionPost> responsePostById = restTemplate.getForEntity(postByIdUrl,
+                AuditionPost.class);
+            return responsePostById.getBody();
         } catch (final HttpClientErrorException e) {
             if (e.getStatusCode() == HttpStatus.NOT_FOUND) {
-                throw new SystemException("Cannot find a Post with id " + id, "Resource Not Found",
-                    404);
-            } else {
-                // TODO Find a better way to handle the exception so that the original error message is not lost. Feel free to change this function.
-                throw new SystemException("Unknown Error message");
+                throw new SystemException(
+                    "Cannot find a Post with id " + id,
+                    "Resource Not Found",
+                    404, e
+                );
             }
+
+            throw new SystemException(
+                "Error calling external API",
+                "External API error: " + e.getMessage(),
+                e.getStatusCode().value(),
+                e
+            );
         }
     }
 
-    // TODO Write a method GET comments for a post from https://jsonplaceholder.typicode.com/posts/{postId}/comments - the comments must be returned as part of the post.
+    // GET comments for a post.
+    public List<AuditionComment> getPostComments(final int postId) {
+        final String url = postsEndPoint + "/posts/" + postId + "/comments";
+        final ResponseEntity<AuditionComment[]> response =
+            restTemplate.getForEntity(url, AuditionComment[].class);
+        return Arrays.asList(Objects.requireNonNullElse(response.getBody(), new AuditionComment[0]));
+    }
 
-    // TODO write a method. GET comments for a particular Post from https://jsonplaceholder.typicode.com/comments?postId={postId}.
-    // The comments are a separate list that needs to be returned to the API consumers. Hint: this is not part of the AuditionPost pojo.
+    //GET comments for a particular Post.
+    public List<AuditionComment> getCommentsForPost(final int postId) {
+        final String url = postsEndPoint + "/comments?postId=" + postId;
+        final ResponseEntity<AuditionComment[]> response =
+            restTemplate.getForEntity(url, AuditionComment[].class);
+        return Arrays.asList(Objects.requireNonNullElse(response.getBody(), new AuditionComment[0]));
+    }
+
 }

@@ -1,6 +1,5 @@
 package com.audition.common.logging;
 
-import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Component;
@@ -58,12 +57,26 @@ public class AuditionLogger {
     }
 
     private String createStandardProblemDetailMessage(final ProblemDetail standardProblemDetail) {
-        // TODO Add implementation here.
-        return StringUtils.EMPTY;
+        if (standardProblemDetail == null) {
+            return "ProblemDetail: null";
+        }
+
+        return String.format(
+            "ProblemDetail[type=%s, title=%s, status=%s, detail=%s, instance=%s]",
+            standardProblemDetail.getType(),
+            standardProblemDetail.getTitle(),
+            standardProblemDetail.getStatus(),
+            standardProblemDetail.getDetail(),
+            standardProblemDetail.getInstance()
+        );
+
     }
 
     private String createBasicErrorResponseMessage(final Integer errorCode, final String message) {
-        // TODO Add implementation here.
-        return StringUtils.EMPTY;
+        return String.format(
+            "ErrorResponse[code=%s, message=%s]",
+            errorCode != null ? errorCode : "null",
+            message != null ? message : "null"
+        );
     }
 }

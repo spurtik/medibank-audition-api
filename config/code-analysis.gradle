@@ -23,6 +23,8 @@ pmd {
     rulesMinimumPriority = 5
 
     ignoreFailures = false
+    // This disables all built‑in PMD rules
+    ruleSets = []
     ruleSetFiles = files("$rootProject.projectDir/config/pmd/ruleset.xml")
 }
 

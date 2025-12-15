@@ -6,9 +6,20 @@ plugins {
     id 'jacoco'
     id "com.github.spotbugs" version "5.0.14"
     id "io.freefair.lombok" version "8.0.1"
-    // TODO Enable checkstyle and PMD. Fix all the relevant issues.
-    //id "checkstyle"
-    //id "pmd"
+    // Enabled checkstyle and PMD
+    id "checkstyle"
+    id "pmd"
+}
+
+checkstyle {
+    toolVersion = "10.9.3"
+    configFile = file("${rootDir}/config/checkstyle/checkstyle.xml")
+}
+
+pmd {
+    toolVersion = "6.45.0"
+    ruleSets = []  // disable default PMD rules
+    ruleSetFiles = files("${rootDir}/config/pmd/ruleset.xml")
 }
 
 group = 'com.audition'
@@ -17,8 +28,8 @@ sourceCompatibility = '17'
 targetCompatibility = '17'
 
 
-// TODO allow for code-analysis.gradle to be applied for code analysis.
-// apply from: 'config/code-analysis.gradle'
+//code-analysis.gradle applied for code analysis.
+apply from: 'config/code-analysis.gradle'
 
 configurations {
     compileOnly {
@@ -39,31 +50,37 @@ ext {
 
 dependencies {
 
-    // TODO Clean up unused dependencies. Add comments on consideration on any improvements you made.
-    implementation "org.springframework.boot:spring-boot-starter-actuator"
-    implementation "org.springframework.boot:spring-boot-starter-data-jpa"
-    implementation "org.springframework.boot:spring-boot-starter-web"
-    implementation "org.springframework.cloud:spring-cloud-starter-config"
-    implementation "org.springframework.boot:spring-boot-starter-webflux"
-    implementation "org.springframework.boot:spring-boot-starter-aop"
-    implementation "io.micrometer:micrometer-tracing-bridge-brave"
-    implementation "io.micrometer:micrometer-tracing"
-    implementation "io.micrometer:micrometer-registry-prometheus"
-    implementation "io.micrometer:context-propagation"
-    implementation "org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j"
-    implementation "org.springframework.cloud:spring-cloud-starter-config"
+    // Core Spring Boot starters
+    implementation "org.springframework.boot:spring-boot-starter-web"      // REST API (Spring MVC)
+    implementation "org.springframework.boot:spring-boot-starter-actuator"      // Health, metrics, observability
+    implementation "org.springframework.boot:spring-boot-starter-aop"          // For logging interceptor support
+    implementation "org.springframework.boot:spring-boot-starter-security"     // Securing actuator endpoints
+
+
+    // Observability / Tracing
+    implementation "io.micrometer:micrometer-tracing-bridge-brave"             // Distributed tracing with Brave
+    implementation "io.micrometer:micrometer-registry-prometheus"              // Prometheus metrics export
+
+    // API Documentation
     implementation "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
 
+    // Spring Cloud Config
+    implementation "org.springframework.cloud:spring-cloud-starter-config"
+
+    // Dev tools
     developmentOnly "org.springframework.boot:spring-boot-devtools"
-    runtimeOnly "io.micrometer:micrometer-registry-prometheus"
 
-
-    implementation "org.slf4j:slf4j-api:${slf4jVersion}"
-    implementation "ch.qos.logback:logback-core:${logbackVersion}"
-    implementation "ch.qos.logback:logback-classic:${logbackVersion}"
-
+    // Testing
     testImplementation "org.springframework.boot:spring-boot-starter-test"
-    testImplementation "io.projectreactor:reactor-test"
+
+    testCompileOnly "org.projectlombok:lombok"
+    testAnnotationProcessor "org.projectlombok:lombok"
+
+    //lombok
+    compileOnly "org.projectlombok:lombok"
+    annotationProcessor "org.projectlombok:lombok"
+
+
 }
 
 dependencyManagement {
